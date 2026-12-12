@@ -24,7 +24,7 @@
     ],
     "automerge": false,
     "dependencyDashboard": {
-        "enabled": true
+        "enabled": false
     },
     "platformAutomerge": false,
     "prHourlyLimit": 0,
