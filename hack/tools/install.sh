@@ -59,7 +59,7 @@ kind() {
 
 install_kubectl() {
   # renovate: datasource=github-tags depName=kubernetes/kubectl
-  VERSION=v0.37.3
+  VERSION=v0.37.4
 
   if _isStale $KUBECTL $VERSION; then
     curl -fLo $KUBECTL "https://dl.k8s.io/release/${VERSION/v0/v1}/bin/$TOOLS_KERNEL/$TOOLS_ARCH/kubectl"
@@ -93,7 +93,7 @@ yq () {
 
 install_helm() {
   # renovate: datasource=github-tags depName=helm/helm
-  VERSION=v3.22.1
+  VERSION=v3.22.2
 
   if _isStale $HELM $VERSION; then
     curl -fL "https://get.helm.sh/helm-$VERSION-$TOOLS_KERNEL-$TOOLS_ARCH.tar.gz" | tar -xzm --strip-components 1 -C $TOOLS_BIN_DIR "$TOOLS_KERNEL-$TOOLS_ARCH/helm"
