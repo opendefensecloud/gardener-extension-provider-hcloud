@@ -5,7 +5,12 @@
     ],
     "osvVulnerabilityAlerts": true,
     "vulnerabilityAlerts": {
-        "groupName": "vulnerable dependencies"
+        "groupName": "vulnerable dependencies",
+        "automerge": true,
+        "minimumReleaseAge": null,
+        "addLabels": [
+            "security"
+        ]
     },
     "gitAuthor": "Renovate Bot <738953+christianhuening@users.noreply.github.com>",
     "gitIgnoredAuthors": [
@@ -18,8 +23,10 @@
         "main"
     ],
     "automerge": false,
-    "dependencyDashboard": true,
-    "platformAutomerge": true,
+    "dependencyDashboard": {
+        "enabled": true
+    },
+    "platformAutomerge": false,
     "prHourlyLimit": 0,
     "prConcurrentLimit": 0,
     "lockFileMaintenance": {
@@ -64,13 +71,13 @@
             ]
         },
         {
-            "description": "Tool versions pinned as `go run <module>@<version>` inside workflow run: blocks are invisible to the gomod and github-actions managers.",
+            "description": "Tool versions pinned as `go run|install <module>@<version>` inside workflow run: blocks are invisible to the gomod and github-actions managers.",
             "customType": "regex",
             "managerFilePatterns": [
                 "/^\\.github/workflows/.+\\.ya?ml$/"
             ],
             "matchStrings": [
-                "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( versioning=(?<versioning>.+?))?\\s+run: go run \\S+@(?<currentValue>v\\S+)"
+                "# renovate: datasource=(?<datasource>.+?) depName=(?<depName>.+?)( versioning=(?<versioning>.+?))?\\s+run: go (?:run|install) \\S+@(?<currentValue>v\\S+)"
             ]
         },
         {
@@ -189,6 +196,52 @@
                 "golang"
             ],
             "allowedVersions": "<1.28"
+        },
+        {
+            "description": "Go toolchain in one PR: the go directive (go.mod, read by setup-go and govulncheck), GOTOOLCHAIN (Makefile) and the golang builder image (Dockerfile). A PR that moves only one of them cannot pass govulncheck, which is how #100/#101 sat red while main was vulnerable. rangeStrategy bump makes Renovate rewrite the go directive, which it otherwise leaves alone.",
+            "matchDatasources": [
+                "golang-version",
+                "docker"
+            ],
+            "matchPackageNames": [
+                "go",
+                "golang"
+            ],
+            "groupName": "go toolchain",
+            "rangeStrategy": "bump"
+        },
+        {
+            "description": "Merge low-risk updates once every check is green (go:test runs lint, tests and govulncheck). Renovate merges them itself on its next hourly run (platformAutomerge false), so the repository needs neither auto-merge nor required checks. gardener, k8s and MCM minors stay manual: they regularly need code changes.",
+            "matchUpdateTypes": [
+                "patch",
+                "digest",
+                "pin",
+                "pinDigest"
+            ],
+            "automerge": true
+        },
+        {
+            "matchManagers": [
+                "github-actions"
+            ],
+            "matchUpdateTypes": [
+                "minor"
+            ],
+            "automerge": true
+        },
+        {
+            "description": "Supply-chain buffer for third-party updates that are merged without review. Not for the Go toolchain (security fixes) or our own MCM provider, whose patch releases carry fixes this extension should ship at once. Vulnerability fixes skip it (vulnerabilityAlerts).",
+            "matchUpdateTypes": [
+                "minor",
+                "patch",
+                "digest"
+            ],
+            "matchPackageNames": [
+                "!go",
+                "!golang",
+                "!opendefensecloud/**"
+            ],
+            "minimumReleaseAge": "3 days"
         }
     ]
 }
