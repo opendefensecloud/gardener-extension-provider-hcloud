@@ -18,6 +18,7 @@ TODO
 
 # Output of the go coverage tool
 *coverprofile.*
+*.coverprofile
 
 # Virtual go & fuse
 .virtualgo
